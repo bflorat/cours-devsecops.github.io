@@ -50,7 +50,7 @@ color: white
 
 ## Université de Nantes, MIAGE, M2
 
-© 2025-2026 Bertrand Florat
+© 2025-2027 Bertrand Florat
 
 Ce document est sous licence [Creative Commons Attribution - Partage dans les Mêmes Conditions 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/deed.fr) (CC BY-SA 4.0)
 
@@ -1983,9 +1983,11 @@ Elle se construit dans la **culture d’équipe** et les **choix technologiques*
 ### 🧭 Gouvernance de la sécurité dans l’équipe
 
 - Clarifier les responsabilités : **qui fait quoi en sécurité ?**  
-- Mettre en place des **rituels sécurité** : revue de code, threat modeling, revue des exceptions CVE, ...  
+- Prévoir systèmatiquement une **analyse de risque** (EBIOS-RM...).
+- Mettre en place des **rituels sécurité** : revue de code, threat modeling (STRIDE), revue des exceptions CVE, ...  
 - **Anticiper les risques humains** : erreurs, négligence, turnover  
 - Être le garant des **bonnes pratiques** (pas le pompier)
+- Pour les applications sensibles, prévoir des **audits de code** et tests de pénétration (**pentests**) réguliers.
 
 ---
 
@@ -2004,6 +2006,84 @@ Elle se construit dans la **culture d’équipe** et les **choix technologiques*
 -  Authentification et chiffrement dès la conception  
 -  Traçabilité : surveillance, logs, audit trail  
 -  Choix d’outils maintenus, documentés, et **audités**
+
+---
+
+### ⚖️ L'analyse de risque : pourquoi ?
+
+> On ne peut pas tout sécuriser : il faut **prioriser** là où le risque est le plus fort.
+
+- **Risque = vraisemblance × gravité** d'un scénario de menace
+- Identifier ce qui a de la valeur (**données, services métier**) et ce qui le supporte (serveurs, API, pipelines CI/CD, fournisseurs…)
+- **Justifier les investissements** sécurité face aux priorités business
+- **Accepter formellement** les risques résiduels (décision de la direction, pas de l'équipe technique seule)
+
+Deux approches complémentaires :
+- 🏛️ **EBIOS RM** : orientée **métier et organisation**
+- 🧩 **STRIDE** : orientée **technique et architecture** (*threat modeling*)
+
+---
+<!-- _class: small -->
+
+### 🏛️ EBIOS Risk Manager (ANSSI)
+
+Méthode française d'analyse de risque publiée par l'**ANSSI** (2018), compatible **ISO 27005**, utilisée pour les **homologations de sécurité** (RGS, NIS2…).
+
+Démarche en **5 ateliers** :
+
+1. **Cadrage et socle de sécurité** : périmètre, valeurs métier, biens supports, événements redoutés, référentiels applicables
+2. **Sources de risque** : qui peut attaquer (cybercriminel, État, concurrent, hacktiviste, initié…) et dans quel but ?
+3. **Scénarios stratégiques** : chemins d'attaque, y compris via l'**écosystème** (prestataires, fournisseurs, partenaires)
+4. **Scénarios opérationnels** : modes opératoires techniques sur les biens supports, évaluation de la vraisemblance
+5. **Traitement du risque** : mesures de sécurité, **risques résiduels**, plan d'amélioration continue
+
+<div class="admonition tip">
+  💡 Démarche itérative : on la refait régulièrement (cycle stratégique ~3 ans, cycle opérationnel ~1 an) ou à chaque évolution majeure.
+</div>
+
+---
+<!-- _class: small -->
+
+### 🧩 STRIDE : modélisation des menaces (*threat modeling*)
+
+Méthode proposée par **Microsoft** : on dessine les **flux de données** (DFD) et les **frontières de confiance**, puis on passe chaque composant au crible de 6 catégories de menaces.
+
+| Menace | Propriété violée | Exemple |
+|---|---|---|
+| **S**poofing (usurpation) | Authentification | Vol d'un token JWT |
+| **T**ampering (altération) | Intégrité | Modification d'un artefact dans la CI/CD |
+| **R**epudiation (répudiation) | Non-répudiation | Action d'admin sans log d'audit |
+| **I**nformation disclosure (fuite) | Confidentialité | Secret dans les logs, bucket S3 public |
+| **D**enial of service (déni de service) | Disponibilité | API sans *rate limiting* |
+| **E**levation of privilege (élévation) | Autorisation | Conteneur `root`, IDOR |
+
+🛠️ Outils : **OWASP Threat Dragon**, Microsoft Threat Modeling Tool
+
+---
+### 📏 Benchmarks de sécurité (durcissement / *hardening*)
+
+> Comparer **objectivement** la configuration d'un système à un **référentiel de bonnes pratiques**, de façon **automatisable**.
+
+- **CIS Benchmarks** (*Center for Internet Security*) : référentiels gratuits par technologie (Ubuntu, RHEL, Windows, Docker, **Kubernetes**, AWS, PostgreSQL…)
+  - Niveau **L1** (socle, faible impact) et **L2** (défense en profondeur, plus contraignant)
+  - Outils associés : CIS-CAT, **kube-bench** (Kubernetes), docker-bench-security
+- **Lynis** (open source, CISOfy) : audit de systèmes **Linux/Unix** sans agent, produit un *hardening index* et des suggestions
+- **OpenSCAP** : implémentation open source du standard **SCAP** (NIST), profils prêts à l'emploi (CIS, **ANSSI BP-028**, PCI-DSS, STIG…), rapport HTML.
+---
+<!-- _class: small -->
+
+### 📏 Les benchmarks dans une démarche DevSecOps
+
+- Scanner les **images de base** dans la **CI/CD** avant publication et **scruter les nouvelles versions** (Renovate). 
+- Aanlyser les images déployées (Trivy).
+- Lancer **kube-bench** régulièrement (CronJob) sur les clusters Kubernetes
+- Appliquer le durcissement via **Ansible** (rôles de durcissement CIS / ANSSI) plutôt qu'à la main
+- **Suivre le score dans le temps** (dashboard) et traiter les écarts comme de la dette technique
+- Documenter et **justifier les exceptions** (une règle non applicable n'est pas une règle ignorée)
+
+<div class="admonition warning">
+  ⚠️ Un bon score de benchmark ne signifie pas un système sûr : il ne couvre que la configuration, pas les failles applicatives ni la logique métier. Il complète l'analyse de risque, il ne la remplace pas.
+</div>
 
 ---
 
@@ -2042,5 +2122,7 @@ Elle se construit dans la **culture d’équipe** et les **choix technologiques*
 - [CNCF Security TAG](https://github.com/cncf/tag-security) : bonnes pratiques cloud native  
 - [HackTricks](https://book.hacktricks.xyz/) : encyclopédie sécurité offensive/défensive  
 - Cybrary, Root Me, TryHackMe... : entraînement pratique (CTF, labs)
+- ANSSI "[La méthode EBIOS Risk Manager](https://cyber.gouv.fr/la-methode-ebios-risk-manager)" : guide officiel et fiches méthodes, voir aussi le [Club EBIOS](https://club-ebios.org/site/)
+- Microsoft "[STRIDE – catégories de menaces](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats)" et OWASP "[Threat Modeling](https://owasp.org/www-community/Threat_Modeling)" : modélisation des menaces avec STRIDE
 - Micode "[la Fabrique à idiots (2026)](https://www.youtube.com/watch?v=4xq6bVbS-Pw)" : Documentaire sur l'utilisation de l'IA pour coder
 - Unesco "[Guidance for generative AI in education and research](https://unesdoc.unesco.org/ark:/48223/pf0000386693)" (2023)
