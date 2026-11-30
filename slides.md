@@ -231,6 +231,8 @@ serverless :
   💡 <strong>Note :</strong> Les architectures n-tiers, microservices et serverless représentent <b>l'état de l'art</b> actuel.
 
   * L'architecture microservice présente de nombreux avantages mais [nécessite](https://martinfowler.com/bliki/MicroservicePrerequisites.html) une force de frappe technique considérable
+
+  * Tendance de fond : le **monolithe modulaire**, un seul déployable découpé en **modules métier strictement isolés** (frontières vérifiées, ex. Spring Modulith, ArchUnit). Il offre une bonne partie des avantages des microservices sans leur complexité, et permet d'en extraire plus tard si besoin (cf. retours d'Amazon Prime Video, Shopify)
   
   * Utiliser une architecture n-tiers classique en couches/hexagonale + présentation en SPA (React.js...) pour les projets simples ou les organisations plus modestes
 
@@ -819,20 +821,22 @@ C'est l'**évolution naturelle du DevOps** et l'**état de l'art actuel**.
 
 ---
 
-## 🔥 Les CVE les plus critiques de ces dernières années
+## 🔥 CVE et attaques marquantes de ces dernières années
 
-<!-- _class: small -->
+<!-- _class: smaller -->
 
-Score CVSS (Common Vulnerability Scoring System) =~ 10/10 : 
+| **CVE / attaque** | **Cible** | **Pourquoi c’est marquant** |
+|-------------------|-----------|-----------------------------|
+| **CVE-2021-44228 — Log4Shell** (CVSS 10) | Apache Log4j | Exécution de code via JNDI, exploitée à grande échelle ; dépendance transitive omniprésente |
+| **CVE-2024-3094 — porte dérobée xz-utils** (CVSS 10) | liblzma / OpenSSH (Linux) | Contributeur malveillant infiltré pendant ~2 ans ; découverte par hasard avant diffusion dans les distributions stables |
+| **CVE-2025-1974 — IngressNightmare** (CVSS 9.8) | ingress-nginx (Kubernetes) | Exécution de code sans authentification via le contrôleur d’admission → prise de contrôle du cluster |
+| **CVE-2025-30066 — tj-actions/changed-files** | GitHub Actions | Action populaire (23 000+ dépôts) modifiée pour exfiltrer les secrets de CI dans les logs |
+| **Shai-Hulud** (sept. puis nov. 2025) | Registre npm | Ver auto-réplicant : vole les jetons des mainteneurs et publie des versions piégées de leurs paquets (500+ puis ~700 paquets) |
+| **CVE-2025-55182 — React2Shell** (CVSS 10) | React / Next.js | Exécution de code sans authentification sur le rendu serveur |
 
-| **CVE** | **Produit/Système affecté** | **Pourquoi c’est marquant** |
-|---------|-----------------------------|-----------------------------|
-| **CVE-2021-44228 — Log4Shell** | Apache Log4j  | Exécution de code à distance via JNDI, exploité à grande échelle ; considéré comme l’une des vulnérabilités les plus critiques de la décennie. |
-| **CVE-2022-30190 — Follina** | Microsoft MSDT | Exploit facile via document Office, très utilisé en phishing/attaques post-compromission. |
-| **CVE-2022-1388 — F5 BIG-IP iControl** | F5 BIG-IP | Failles dans les consoles d’administration réseau exposées en entreprise.  |
-| **CVE-2022-26134 — Confluence RCE** | Atlassian Confluence  | Exploité massivement dans des attaques opportunistes sur serveurs Confluence. |
-| **CVE-2025-55182 — React2Shell** | React / Next.js  | Nouvelle vulnérabilité critique touchant le rendu serveur de composants React.  |
-| **CVE-2025-32756 / CVE-2025-20333 / …** | Divers serveurs & équipements (multiples vecteurs) | En continuum 2025, de nombreuses vulnérabilités critiques (score ~9.8-10) ont touché Cisco, SAP, Apache, etc. |
+<div class="admonition warning">
+  ⚠️ Tendance de fond : les attaquants visent de plus en plus la <b>chaîne d’approvisionnement logicielle</b> (dépendances, CI/CD, registres, mainteneurs) plutôt que l’application elle-même.
+</div>
 
 ---
 
@@ -870,7 +874,7 @@ Score CVSS (Common Vulnerability Scoring System) =~ 10/10 :
 
 **Score CVSS** : 10.0 / 10 (critique)
 
-**Composant affecté** : Log4j 2 (versions < 2.15.0)
+**Composant affecté** : Log4j 2 (versions 2.0-beta9 à 2.14.1 ; les correctifs 2.15 et 2.16 étant eux-mêmes incomplets, la version de référence est la **2.17.1**)
 
 **Vecteur** : Chaînes de log contenant des expressions ${jndi:ldap://...} injectées depuis des requêtes utilisateur
 
@@ -951,24 +955,27 @@ Voir le [Landscape CNCF](https://landscape.cncf.io/) (Cloud Native Computing Fou
 ### 🐳 Exemple de Dockerfile (Node.js)
 
 ```dockerfile
-# Image de base officielle
-FROM node:18-slim
+# Image de base officielle, version LTS maintenue
+FROM node:22-slim
 
 # Répertoire de travail
 WORKDIR /app
 
-# Dépendances
+# Dépendances : installation reproductible (lockfile), sans dépendances de dev
 COPY package*.json ./
-RUN npm install
+RUN npm ci --omit=dev
 
 # Code source
 COPY . .
+
+# Ne pas tourner en root (utilisateur fourni par l'image officielle)
+USER node
 
 # Port exposé
 EXPOSE 3000
 
 # Commande de démarrage
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
 ```
 
 ---
@@ -978,7 +985,7 @@ CMD ["npm", "start"]
 - **Docker** : création et exécution de conteneurs (via un démon RESTful)
 - **Podman** : alternative sans démon
 - **Containerd / CRI-O** : autres moteurs d’exécution de haut niveau (gèrent le cycle de vie, le pull, l’exécution des conteneurs)
-- **Kaniko**/**Buildah** : construction d’images OCI en userspace (hors containeur)
+- **Buildah** / **BuildKit** : construction d’images OCI sans démon et en mode *rootless* (Kaniko, longtemps utilisé en CI, est archivé depuis 2025)
 - **runc** (par défaut, écrit en Go) / **crun** (écrit en C) / **youki** (en Rust) : moteurs d’exécution bas niveau
 
 ---
@@ -1003,10 +1010,11 @@ CMD ["npm", "start"]
 
 #### 📊 Chiffres clés
 
-- **≈ 120k stars** sur GitHub (projet Kubernetes)
+- **≈ 129k stars** sur GitHub (projet Kubernetes, fin 2026)
 - **≈ 8 600 contributeurs actifs** (période récente, Linux Foundation Insights)
-- **91%** des organisations utilisent des **conteneurs en production** (CNCF Annual Survey 2024) 
-- **80% des grandes organisations dans le monde** utilisent K8S en 2025 (contre 63% en 2024) ([source CNCF](https://www.cncf.io/announcements/2025/04/01/cncf-research-reveals-how-cloud-native-technology-is-reshaping-global-business-and-innovation/?utm_source=chatgpt.com))
+- **98 %** des organisations ont adopté des techniques **cloud native** (CNCF Annual Survey 2025)
+- **82 %** des utilisateurs de conteneurs exécutent **Kubernetes en production** en 2025 (contre 66 % en 2023) ([source CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/))
+- **66 %** des organisations s'appuient sur Kubernetes pour leurs charges d'**IA générative**
 
 
 ---
@@ -1024,7 +1032,7 @@ CMD ["npm", "start"]
 
 - 🧊 Conteneurs = **unités de calcul** (compute)  
 - 🗄️ Volumes = **stockage persistant**  
-- 🌐 Services/Ingress/Network Policies = **réseau intelligent et sécurisé**
+- 🌐 Services/Gateway API (successeur d'Ingress)/Network Policies = **réseau intelligent et sécurisé**
 
 ➡️ Kubernetes orchestre **tout automatiquement**
 
@@ -1076,9 +1084,16 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: nginx:1.25
+          image: nginxinc/nginx-unprivileged:1.28
           ports:
-            - containerPort: 80
+            - containerPort: 8080
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
 ```
 
 ---
@@ -1156,11 +1171,11 @@ spec:
 
 | Outil               | Éditeur / Origine         | Description principale                                 |
 |---------------------|---------------------------|--------------------------------------------------------|
-| **Terraform**       | HashiCorp                 | Provisionnement multi-cloud déclaratif en HCL         |
+| **Terraform**       | HashiCorp (IBM)           | Provisionnement multi-cloud déclaratif en HCL (licence BSL depuis 2023) |
+| **OpenTofu**        | Linux Foundation          | Fork open source (MPL) de Terraform, compatible HCL   |
 | **Pulumi**          | Pulumi Corp.              | IaC en langages classiques (Python, TS, Go…)          |
 | **CloudFormation**  | Amazon Web Services (AWS) | Déploiement d’infra AWS en JSON/YAML                  |
 | **ARM / Bicep**     | Microsoft (Azure)         | Provisionnement pour Azure (ARM = JSON, Bicep = DSL)  |
-| **Deployment Manager** | Google Cloud         | IaC pour GCP avec YAML/Jinja                          |
 | **Crossplane**      | Upbound                   | Provisionnement Kubernetes via CRDs                   |
 
 
@@ -1174,9 +1189,19 @@ provider "aws" {
   region = "eu-west-3"  # Paris
 }
 
+# Dernière AMI Amazon Linux 2023 (plutôt qu'un identifiant en dur)
+data "aws_ami" "al2023" {
+  most_recent = true
+  owners      = ["amazon"]
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+}
+
 resource "aws_instance" "web" {
-  ami           = "ami-0c55b159cbfafe1f0"  # Amazon Linux 2
-  instance_type = "t2.micro"
+  ami           = data.aws_ami.al2023.id
+  instance_type = "t3.micro"
 
   tags = {
     Name = "MonServeurWeb"
@@ -1189,13 +1214,14 @@ resource "aws_instance" "web" {
 
 ## 🛠️ Outils IaC orientés Gestion de Configuration
 
+<!-- _class: small -->
 
 | Outil         | Mode                | Particularités                              |
 |---------------|---------------------|----------------------------------------------|
-| **Ansible**   | Agentless (push)    | Simple, basé sur SSH, YAML déclaratif        |
-| **Puppet**    | Agent + serveur     | DSL propre, très utilisé en entreprise       |
-| **Chef**      | Agent + serveur     | Basé sur Ruby, flexible mais complexe        |
-| **SaltStack** | Push + Pull hybride | Rapide, orienté événements                   |
+| **Ansible**   | Agentless (push)    | Simple, basé sur SSH, YAML déclaratif : **standard de fait** aujourd'hui |
+| **Puppet**    | Agent + serveur     | DSL propre, historique en entreprise ; paquets open source restreints par Perforce depuis 2025 → fork communautaire **OpenVox** |
+| **Chef**      | Agent + serveur     | Basé sur Ruby, flexible mais complexe, en perte de vitesse |
+| **SaltStack** | Push + Pull hybride | Rapide, orienté événements, en perte de vitesse |
 
 
 <div class="admonition info">
@@ -1235,7 +1261,6 @@ import * as aws from "@pulumi/aws";
 
 // Create an S3 bucket
 const bucket = new aws.s3.Bucket("my-bucket", {
-    acl: "private",
     tags: {
         Environment: "Dev",
         Name: "MyPulumiBucket",
@@ -1282,8 +1307,10 @@ resources:
   - deployment.yaml
   - service.yaml
 
-commonLabels:
-  app: demo-app
+labels:
+  - pairs:
+      app: demo-app
+    includeSelectors: true
 
 patches:
   - target:
@@ -1304,9 +1331,10 @@ patches:
 
 ### 🧾 Gestion des secrets
 
-- Ne jamais stocker de secrets (jetons, clés...) en clair dans le code source (sauf éventuellement en DEV)
-- Utiliser des outils dédiés : **Vault**, **Sealed Secrets**, **AWS Secrets Manager**
+- Ne jamais commiter de secrets (jetons, clés...), **même de DEV** : un secret commité reste dans l'historique Git et dans tous les clones → il faut le **révoquer**, pas seulement le supprimer
+- Utiliser des outils dédiés : **Vault** / **OpenBao** (fork open source), **Sealed Secrets**, **External Secrets Operator**, **SOPS**, **AWS Secrets Manager**
 - Injecter les secrets via des variables d’environnement ou des volumes sécurisés
+- **Détecter automatiquement** les fuites : **gitleaks** / **TruffleHog** en hook *pre-commit* et en CI, *secret scanning* et *push protection* de GitHub / GitLab
 
 ---
 
@@ -1359,6 +1387,43 @@ roleRef:
 ```
 
 ---
+<!-- _class: small -->
+
+### 📜 Policy as Code
+
+> Les règles de sécurité sont écrites **en code**, versionnées et **appliquées automatiquement**
+> (pas de conteneur root, images signées uniquement, registres autorisés, limites de ressources obligatoires...)
+
+- Dans Kubernetes, un **contrôleur d'admission** refuse les objets non conformes au déploiement :
+  - **Pod Security Admission** (intégré) : profils `privileged` / `baseline` / `restricted` par namespace
+  - **Kyverno** (politiques en YAML) ou **OPA Gatekeeper** (langage Rego) pour des règles sur mesure
+- Les mêmes politiques sont testées **en CI** avant d'atteindre le cluster (*shift left*)
+
+```yaml
+# Imposer le profil le plus strict à tout un namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mon-app
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+```
+
+---
+
+<!-- _class: small -->
+
+### 👁️ Sécurité à l'exécution (runtime security)
+
+> Scans et politiques agissent **avant** le déploiement ; il faut aussi **détecter les comportements anormaux en production**
+
+- **Falco** (projet CNCF diplômé) observe les appels système (eBPF) et alerte selon des règles : shell ouvert dans un conteneur, lecture de `/etc/shadow`, connexion sortante inattendue, écriture dans `/bin`...
+- Alternative : **Tetragon** (Cilium), qui peut aussi **bloquer** l'action
+- Côté hôte : **AIDE** (*Advanced Intrusion Detection Environment*) contrôle l'**intégrité des fichiers** (empreintes de référence de `/etc`, `/bin`...) et signale toute modification
+- Alertes envoyées vers le SIEM / la supervision → **réponse à incident**
+- Dernière couche de la défense en profondeur : rattrape ce qui a échappé aux contrôles amont (faille *0-day*, identifiants volés)
+
+---
 
 ### 🔄 2.6 La CI / CD
 
@@ -1378,7 +1443,7 @@ roleRef:
 - Détecter rapidement les régressions (**feedback rapide**)
 - Analyse la qualité du code (Qualimétrie) : **inspection continue**
 - Favoriser les **petites livraisons fréquentes**
-- Exemples d’outils : GitLab CI, Jenkins, GitHub Actions, CircleCI, Drone
+- Exemples d’outils : GitLab CI, GitHub Actions, Jenkins, Forgejo Actions, Woodpecker CI, CircleCI
 
 ---
 
@@ -1422,8 +1487,8 @@ deploy-job:
   script:
     - echo "Déploiement en staging"
     - ./deploy.sh
-  only:
-    - main
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
 ```
 
 
@@ -1436,9 +1501,36 @@ deploy-job:
 
 ---
 
-### Un pipeline Drone-CI simple avec CD en PROD
+### Un workflow GitHub Actions simple
 
-![width:700px](./images/drone-ci.png)
+<!-- _class: small -->
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read        # moindre privilège pour le jeton du workflow
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+```
+
+<div class="admonition warning">
+  ⚠️ Épingler les actions tierces par <b>SHA de commit</b> et non par tag (un tag peut être déplacé : cf. l'attaque tj-actions en 2025).
+</div>
 
 ---
 
@@ -1508,7 +1600,7 @@ pipeline {
 ![width:700px](./images/qualimetrie.png)
 
 <div class="admonition tip">
-  💡 Utilisez le <b>plugin Sonarlint</b> sur votre IDE pour améliorer votre code avant même d'être commité
+  💡 Utilisez le plugin <b>SonarQube for IDE</b> (ex-SonarLint) dans votre IDE pour améliorer votre code avant même d'être commité
 </div>
 
 ---
@@ -1539,12 +1631,30 @@ pipeline {
 ### ✅ DAST (Dynamic Application Security Testing)
 
 - Analyse l’application en **exécution**, sans connaître le code
-- Exemples : OWASP ZAP, Burp Suite
+- Exemples : ZAP (ex-OWASP ZAP), Burp Suite
 
 ### ✅ SCA (Software Component Analysis)
 
 - Vérifient les CVEs dans les dépendances
-- Exemples : **OWASP Dependency Check**, **npm audit**, **Trivy**, **Grype**, **Artifactory XRay**
+- Exemples : **OWASP Dependency Check**, **npm audit**, **JFrog Xray**
+- Corriger en continu : **Renovate** / **Dependabot** ouvrent automatiquement des MR de mise à jour des dépendances, validées par la CI (le SCA détecte, eux remédient)
+
+---
+<!-- _class: small -->
+
+## 🐳 Scan des images de conteneurs et de l'IaC
+
+### ✅ Scan d'images (CVE des paquets OS + dépendances applicatives)
+
+- **Trivy**, **Grype**, Docker Scout ; intégré aux registres (**Harbor**, GitLab, ECR...)
+- Scanner **en CI** (bloquer selon un seuil de sévérité) **et périodiquement dans le registre** : de nouvelles CVE apparaissent sur des images déjà publiées
+- Réduire la surface d'attaque : images de base **minimales** (slim, distroless, Alpine)
+- Gérer les exceptions justifiées (`.trivyignore`, VEX) plutôt que d'ignorer le scan
+
+### ✅ Scan de l'IaC (erreurs de configuration avant déploiement)
+
+- **Checkov**, `trivy config`, KICS : bucket public, conteneur root, port ouvert à 0.0.0.0/0...
+- Analyse des Dockerfile : **Hadolint**
 
 ---
 
@@ -1564,18 +1674,21 @@ pipeline {
 
 ---
 
+<!-- _class: small -->
+
 ## 📦 Sécuriser les artefacts : SBOM & provenance
 
 ### 🧾 SBOM (Software Bill of Materials)
 
 - Liste exhaustive des composants d’une image ou d’un build
 - Permet de retrouver facilement les dépendances, leurs versions et leurs licences **en production** (alors que le SCA ne s'applique que lors du build)
-- Requis par de plus en plus de normes/réglementations (NIS2, ISO 27001, DORA, ...)
+- Rendu **obligatoire** par le **Cyber Resilience Act** européen (CRA) pour les produits numériques (décembre 2027), et attendu par NIS2 / DORA (risques fournisseurs)
 
 ### 📜 Provenance
 
 - Informations sur **qui a construit quoi, quand, et avec quoi**
 - Permet l’**auditabilité** complète du build
+- Référentiel de maturité : **SLSA** (OpenSSF), utilisé par npm, PyPI et GitHub pour attester la provenance des paquets
 
 > Outils : **Syft**, **DependencyTrack**, **CycloneDX**,...
 
@@ -1587,7 +1700,7 @@ pipeline {
 ```
 {
   "bomFormat": "CycloneDX",
-  "specVersion": "1.4",
+  "specVersion": "1.6",
   "version": 1,
   "components": [
     {
@@ -1782,7 +1895,7 @@ Guide des technologies à connaître pour devenir DevOps :
 #### 🚀 On accélère fortement sur certaines activités
 
 - Développement et mise au point **beaucoup plus rapide** de scripts (SRE, Ops)
-- Création de **petits outils, IHM, scripts** en *vibe programming*
+- Création de **petits outils, IHM, scripts** en *vibe coding*
 - Génération accélérée de manifests (Terraform, Kubernetes, Dockerfiles, pipelines CI/CD, ...)
 - Aide au **pentesting** (exploration, payloads, idées d’attaque)
 - Analyse de **volumes massifs de logs / traces / alertes**
@@ -1833,6 +1946,22 @@ Ce fragment de manifest Kubernetes pour une base de données généré fonctionn
     - signaux faibles
     - incidents atypiques
     - contextes humains / organisationnels
+
+
+---
+
+#### 🛡️ Sécurité des agents IA de développement
+<!-- _class: small -->
+
+Les agents de code (Claude Code, GitHub Copilot, Cursor…) **exécutent des commandes**, modifient le code et ouvrent des MR : à traiter comme un **compte à privilèges**.
+
+- **Jamais d'identifiants de PROD** accessibles à un agent : bac à sable, droits minimaux, validation humaine des actions sensibles
+- **Injection de prompt** : un contenu lu par l'agent (issue, README, page web, log) peut contenir des instructions malveillantes → exfiltration de secrets, commandes destructrices
+- **Serveurs MCP et extensions** : nouvelle surface de chaîne d'approvisionnement, à vérifier comme une dépendance
+- **Slopsquatting** : l'IA invente des noms de paquets plausibles, que des attaquants enregistrent ensuite sur npm/PyPI → vérifier toute dépendance suggérée
+- Le code généré passe par **les mêmes contrôles** que le code humain (revue, SAST, SCA)
+
+📚 Référence : [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
 
 ---
 
@@ -1905,11 +2034,15 @@ En tant que futur encadrant, vous serez également responsable :
 
 ---
 
+<!-- _class: small -->
+
 ### 🌱 GreenOps – Réduction de l’empreinte environnementale
 
 - Réduction de la **consommation énergétique des services IT**
 - Optimisation des ressources (CPU, stockage, cloud idle, etc.)
 - Sensibilisation à la **sobriété numérique**
+- Cadre de référence en France : le **RGESN** (*Référentiel général d'écoconception de services numériques*, Arcep / Arcom, 2024), 78 critères (stratégie, UX, front, back, hébergement, IA...)
+  - La loi **REEN** impose aux communes et intercommunalités de plus de 50 000 habitants une **stratégie numérique responsable**
 
 Le rôle de l’encadrant inclut également une **responsabilité environnementale** :
 
@@ -1940,12 +2073,15 @@ Le rôle de l’encadrant inclut également une **responsabilité environnementa
     - Pour administrer et gérer des clusters Kubernetes en production
 - **CKAD** (Certified Kubernetes Application Developer)
     - Pour concevoir et déployer des applications sur Kubernetes
+- **CKS** (Certified Kubernetes Security Specialist)
+    - Pour sécuriser clusters et workloads (nécessite la CKA)
 - **Terraform Associate** (HashiCorp Certified)
 
 ---
 
 ### 🔐 Sécurité
 
+- [**SecNumacadémie**](https://secnumacademie.gouv.fr/) : MOOC gratuit de l'ANSSI pour acquérir les bases (attestation de réussite)
 - Formations de l'**ANSSI** comme la formation **ESSI** "Expert en Sécurité des systèmes d'information" ouverte aux organisations vitales pour la nation.
 - **CISSP** (Certified Information Systems Security Professional) – niveau expert
 - **CEH** (Certified Ethical Hacker) – sécurité offensive
@@ -2115,12 +2251,14 @@ Méthode proposée par **Microsoft** : on dessine les **flux de données** (DFD)
 
 ---
 
+<!-- _class: smaller -->
+
 ## 📚 3.5 Ressources pour approfondir
 
 - [OWASP.org](https://owasp.org) : Top 10, Cheat Sheets, outils de test  
 - [DevSecOps.org](https://www.devsecops.org) : principes, pratiques, retours terrain  
-- [CNCF Security TAG](https://github.com/cncf/tag-security) : bonnes pratiques cloud native  
-- [HackTricks](https://book.hacktricks.xyz/) : encyclopédie sécurité offensive/défensive  
+- [CNCF Cloud Native Security Whitepaper](https://www.cncf.io/reports/cloud-native-security-whitepaper/) : bonnes pratiques cloud native  
+- [HackTricks](https://hacktricks.wiki/) : encyclopédie sécurité offensive/défensive  
 - Cybrary, Root Me, TryHackMe... : entraînement pratique (CTF, labs)
 - ANSSI "[La méthode EBIOS Risk Manager](https://cyber.gouv.fr/la-methode-ebios-risk-manager)" : guide officiel et fiches méthodes, voir aussi le [Club EBIOS](https://club-ebios.org/site/)
 - Microsoft "[STRIDE – catégories de menaces](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats)" et OWASP "[Threat Modeling](https://owasp.org/www-community/Threat_Modeling)" : modélisation des menaces avec STRIDE
