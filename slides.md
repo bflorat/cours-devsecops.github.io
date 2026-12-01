@@ -106,7 +106,7 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 * ✅ **Web**: simple à déployer
 * ✅ Architecture **simple**
 * ✅ **Technologies homogènes**: Utilisation généralement d'un seul langage/framework
-* 🌀 **Vendor Locking** selon les technologies retenues mais acceptable (ex: JEE)
+* 🌀 **Vendor lock-in** selon les technologies retenues mais acceptable (ex: JEE)
 * 🌀 **Scalabilité** verticale ET horizontale possible mais indifférenciée par fonctionnalité
 * ⚠️ **Difficile à maintenir** (couplage fort, code complexe)
 * ⚠️ **Collaboration difficile** (conflits de merge...)
@@ -133,8 +133,8 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 * ✅ **Scalabilité individuelle** de chaque tiers (ex: 2 serveurs de présentation, 3 serveur de service)
 * ✅ **Découplage** présentation / services
 * ✅ **RH** : Possible d'avoir deux équipes : une frontend et une backend
-* 🌀 **Maintenance** quelque fois difficile à maintenir (couplage fort, code complexe dans chaque tiers)
-* 🌀 **Vendor Locking** : Selon les technologies retenues mais acceptable (ex: JEE)
+* 🌀 **Maintenance** parfois difficile (couplage fort, code complexe dans chaque tiers)
+* 🌀 **Vendor lock-in** : selon les technologies retenues mais acceptable (ex: JEE)
 * 🌀 **Testabilité** : Plus simple à tester (ex: bouchonnage du tiers services)
 * 🌀 **Déploiement**: Peut être lourd à démarrer / déployer. Démarrage à faire dans l'ordre.
 * ⚠️ **Stack technologique** : presque impossible à migrer (il faut tout réécrire)
@@ -143,7 +143,7 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 ---
 
 
-## Le micro-services (années 2010 - aujourd'hui) 
+## Les microservices (années 2010 - aujourd'hui) 
 
 <!-- _class: small -->
 
@@ -157,13 +157,13 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 * **Automatisation** de l'infrastructure
 * Conception pour **tolérer les défaillances**
 * Conception **évolutive**
-* Écriture **polyglotte** (languages de programmation des services possiblement différents)
+* Écriture **polyglotte** (langages de programmation des services possiblement différents)
  
 ---
 <div class="admonition tip">
   💡 <strong>Note :</strong> L'architecture microservice a été précédée du <strong>SOA</strong> (Service-Oriented Architecture) dans les années 2000
   
-  * Le SOA est une architecture similaire mais s'appuie en général sur un Enterprise Service Bus (ESB) centralisé et non des appels directs (même on trouve en architecture microservices de plus en plus d'API Gateway) 
+  * Le SOA est une architecture similaire mais s'appuie en général sur un Enterprise Service Bus (ESB) centralisé et non des appels directs (même si l'on trouve en architecture microservices de plus en plus d'API Gateway) 
 
   * En SOA, les WebServices se basaient sur le standard SOAP (et non REST, GraphQL ou gRPC)
   
@@ -176,7 +176,7 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 ---
 <!-- _class: smaller -->
 
-## Le micro-services : avantages / inconvénients 
+## Les microservices : avantages / inconvénients 
 
 * ✅ **Facilité d'évolution** : les services peuvent être remplacés, réécrits ou supprimés 
 * ✅ **Autonomie/parallélisation des équipes** : chaque équipe peut développer et déployer ses services
@@ -184,13 +184,13 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 * ✅ **Déploiement indépendant** de chaque service : maj plus fréquentes et ciblées
 * ✅ **Scalabilité verticale et horizontale granulaire**
 * ✅ **DEV plus simple** : petits périmètres, plus faciles à comprendre et à tester, **très adapté à l'IA**
-* ✅ **Peu de vendor locking** : technologies Open Source et standard principalement
+* ✅ **Peu de vendor lock-in** : technologies Open Source et standard principalement
 * 🌀 **Code polyglotte** : **avantage RH** mais aussi un **risque sur la maintenabilité**
 * 🌀 **Surcoût en infrastructure** : orchestrateurs, API Gateway, monitoring, observabilité...
 * 🌀 **Tests d'intégration** plus simples mais **tests système** plus complexes
 * ⚠️ **Architecture complexe** : code plus simple mais intégration plus complexe et nécessite des mécanismes robustes et une gestion des erreurs (rejeux...)
 * ⚠️ **[Surdimensionné](https://martinfowler.com/bliki/MicroservicePrerequisites.html)** pour certaines organisations (nécessite DevOps, CI/CD, observabilité, résilience…)
-* ⚠️ **Consistance des données plus difficile** : chaque service gère sa propre base → cohérence eventualisée
+* ⚠️ **Cohérence des données plus difficile** : chaque service gère sa propre base → cohérence à terme (*eventual consistency*)
 
 ---
 
@@ -204,7 +204,7 @@ Pousser une Pull Request [ici](https://github.com/bflorat/cours-devsecops.github
 [Traits principaux](https://www.thoughtworks.com/insights/blog/traits-serverless-architecture/) (source: Thoughtworks) :
 serverless :
 * **Faible Barrière** à l'entrée
-* **Sans hôtes** (que l'on gère soit-même en tout cas)
+* **Sans hôtes** (que l'on gère soi-même en tout cas)
 * **Sans états** (Stateless)
 * Élasticité
 * Distribué
@@ -220,19 +220,21 @@ serverless :
 * ✅ **Autonomie / parallélisation des équipes** : chaque équipe peut développer, tester et déployer son propre service 
 * 🌀 **Coût raisonné** en théorie (paiement à l'utilisation) prévoir **surveillance importante** pour éviter les surcoûts
 * 🌀 Développement en théorie rapide et simple, mais **débogage complexe** et **risque sur la cohérence globale**  
-* ⚠️ **Vendor-locking** très élevé (forte dépendance aux plateformes Cloud)
+* ⚠️ **Vendor lock-in** très élevé (forte dépendance aux plateformes Cloud)
 * ⚠️ **Surface d'attaque** plus large, surtout si on multiplie les fournisseurs  
 * ⚠️ **Architecture complexe** : code plus simple mais intégration plus complexe, nécessitant des mécanismes robustes et une gestion des erreurs (rejeux...).  
-* ⚠️ **Consistance des données plus difficile** : chaque service gère sa propre base → cohérence eventualisée
+* ⚠️ **Cohérence des données plus difficile** : chaque service gère sa propre base → cohérence à terme (*eventual consistency*)
 
 ---
+
+<!-- _class: small -->
 
 <div class="admonition tip">
   💡 <strong>Note :</strong> Les architectures n-tiers, microservices et serverless représentent <b>l'état de l'art</b> actuel.
 
   * L'architecture microservice présente de nombreux avantages mais [nécessite](https://martinfowler.com/bliki/MicroservicePrerequisites.html) une force de frappe technique considérable
 
-  * Tendance de fond : le **monolithe modulaire**, un seul déployable découpé en **modules métier strictement isolés** (frontières vérifiées, ex. Spring Modulith, ArchUnit). Il offre une bonne partie des avantages des microservices sans leur complexité, et permet d'en extraire plus tard si besoin (cf. retours d'Amazon Prime Video, Shopify)
+  * Alternative pragmatique de plus en plus citée : le **monolithe modulaire**, un seul déployable découpé en **modules métier strictement isolés** (ex. Spring Modulith, ArchUnit). Point de départ raisonnable (*monolith first*), d'où l'on peut extraire des microservices plus tard si besoin
   
   * Utiliser une architecture n-tiers classique en couches/hexagonale + présentation en SPA (React.js...) pour les projets simples ou les organisations plus modestes
 
@@ -342,7 +344,7 @@ Les exigences fonctionnelles précisent ce que doit faire le système (le quoi) 
 Livrer des logiciels **plus rapidement**, **plus fréquemment** et **plus fiablement**
 
 <div class="admonition tip">
-  💡 Le DevOps est un <strong>ensemble de pratique agiles appliquées à l'intégration</strong> et non à la gestion de projet (comme Scrum) ou au code (comme XP)
+  💡 Le DevOps est un <strong>ensemble de pratiques agiles appliquées à l'intégration</strong> et non à la gestion de projet (comme Scrum) ou au code (comme XP)
 </div>
 
 ---
@@ -483,12 +485,13 @@ Cette métaphore illustre le **changement de culture** entre l’infrastructure 
 
 ---
 
-**🧠 Quiz !** Niveau DevOps de la pratique (de 0 à 5) :
-- 1 : Les ops fournissent aux devs un **dashboard Zabbix** mais seuls les Ops reçoivent les alertes par mail
-- 2 : Un **canal de messagerie instantanée** a été mis en place pour remonter les problèmes de PROD  mais la plupart du temps les Ops ne signalent que les indisponibilités programmées
-- 3 : Chaque équipe produit dispose d'un.e **DevOps dédié** qui automatise tous les aspects du  cycle de vie (build déploiement, alerting...) et dispose des droit de PROD sur le provider Cloud
-- 4 : Les modules sont **conteneurisés en Docker** mais lancés manuellement (pas d'orchestrateur)
-- 5 : L’équipe de Dev rédige un **document d’installation manuelle en Word** et l’envoie aux Ops par mail lorsque la version du produit est publiée
+**🧠 Quiz !** Notez le niveau DevOps de chaque pratique (de 0 = pas DevOps à 5 = très DevOps) :
+- **A** : Les ops fournissent aux devs un **dashboard Zabbix** mais seuls les Ops reçoivent les alertes par mail
+- **B** : Un **canal de messagerie instantanée** a été mis en place pour remonter les problèmes de PROD  mais la plupart du temps les Ops ne signalent que les indisponibilités programmées
+- **C** : Chaque équipe produit dispose d'un.e **DevOps dédié** qui automatise tous les aspects du  cycle de vie (build déploiement, alerting...) et dispose des droits de PROD sur le provider Cloud
+- **D** : Les modules sont **conteneurisés en Docker** mais lancés manuellement (pas d'orchestrateur)
+- **E** : L’équipe de Dev rédige un **document d’installation manuelle en Word** et l’envoie aux Ops par mail lorsque la version du produit est publiée
+
 ---
 
 ## 🔒 1.5 Bonnes pratiques DevOps (architecture et livraison)
@@ -536,7 +539,7 @@ Automatiser le **déploiement**, le **rollback**, le **provisionnement**, etc.
 - ✅ Autoriser quelques actions manuelles **quand le coût d'automatisation est supérieur au gain attendu**
 
 <div class="admonition tip">
-  Voir <a href='https://sre.google/workbook/eliminating-toil/'>cette section</a> de "The Site Reliability Workbook" de Google: "It’s important to note that eliminating toil isn’t always the best solution".
+  💡 Voir <a href='https://sre.google/workbook/eliminating-toil/'>cette section</a> de "The Site Reliability Workbook" de Google: "It’s important to note that eliminating toil isn’t always the best solution".
 </div>
 
 ---
@@ -604,7 +607,7 @@ Technique de déploiement où **deux environnements identiques** (Blue et Green)
 3. Test sur Green → bascule du trafic → mise à jour terminée !
 
 <div class="admonition tip">
-  Le déploiement suivant sera donc en Green -> Blue
+  💡 Le déploiement suivant sera donc en Green -> Blue
 </div>
 
 ---
@@ -656,6 +659,8 @@ Technique où **le trafic utilisateur est dupliqué** vers une nouvelle version 
 
 ---
 
+<!-- _class: small -->
+
 ## 🚀 GitOps
 
 **Définition :**  
@@ -667,18 +672,19 @@ Approche où **Git est la source unique de vérité** pour décrire l'état dés
 
 ### Fonctionnement
 
-- Les configurations (infra, apps) sont **stockées dans Git**
-- Les modifications sont faites par **pull | merge requests** (PR/MR)
-- Les personnes sont identifiées via un **compte dédié**, pas un compte de service
+- Les configurations (infra, apps) sont **déclarées et stockées dans Git**
+- Les modifications passent par des **pull / merge requests** (revue, CI, traçabilité)
+- Un **agent dans le cluster** (**Argo CD**, **Flux**) **tire** l'état désiré depuis Git et **réconcilie en continu** l'état réel (mode *pull*)
 
 ---
 
 ### 🚀 GitOps - Avantages
 
-- ✅ Déploiements traçables et auditables
-- ✅ Rollbacks facilités
+- ✅ Déploiements traçables et auditables (l'historique Git est le journal des changements)
+- ✅ Rollbacks facilités (`git revert`)
 - ✅ Déploiements reproductibles et fiables
-- ✅ Séparation claire entre développement et opérations
+- ✅ **Détection et correction de la dérive** : toute modification manuelle (`kubectl edit`...) est signalée ou écrasée
+- 🔐 **Sécurité** : la CI n'a plus besoin d'identifiants d'accès au cluster, c'est l'agent qui tire les changements
 
 
 ---
@@ -846,7 +852,7 @@ C'est l'**évolution naturelle du DevOps** et l'**état de l'art actuel**.
 > Principe fondamental de la sécurité : **multiplier les couches de protection**  
 > pour réduire le risque d’intrusion ou de compromission, même en cas de faille.
 
-<div class="admonition info">
+<div class="admonition tip">
   💡 Certaines normes et meilleures pratiques recommandent la <b>diversité technologique</b> (dans la mesure du raisonnable) pour éviter les monocultures technologiques
   <p><p>
   Exemple: utiliser des firewalls de vendeurs différents
@@ -1013,7 +1019,7 @@ CMD ["node", "server.js"]
 - **≈ 129k stars** sur GitHub (projet Kubernetes, fin 2026)
 - **≈ 8 600 contributeurs actifs** (période récente, Linux Foundation Insights)
 - **98 %** des organisations ont adopté des techniques **cloud native** (CNCF Annual Survey 2025)
-- **82 %** des utilisateurs de conteneurs exécutent **Kubernetes en production** en 2025 (contre 66 % en 2023) ([source CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/))
+- **≈ 80 %** des organisations interrogées utilisent **Kubernetes en production** en 2025 (82 % des utilisateurs de conteneurs, eux-mêmes ~97 % des répondants ; 66 % en 2023) — population orientée cloud native ([source CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/))
 - **66 %** des organisations s'appuient sur Kubernetes pour leurs charges d'**IA générative**
 
 
@@ -1156,7 +1162,7 @@ spec:
 > Les outils IaC ne spécifient pas *comment faire*, mais *ce que l’on veut obtenir* 
 
 <div class="admonition info">
-  ℹ️ Tous les outils d'IaC, quelle que soit leur niveau d'abstraction (voir plus loin) utilisent ce concept mais à des niveaux différents.
+  ℹ️ Tous les outils d'IaC, quel que soit leur niveau d'abstraction (voir plus loin) utilisent ce concept mais à des niveaux différents.
 
   * Dans un déploiement **Kubernetes**, ce sera par exemple « je désire au moins **cinq instances** (pods) de mon application »
   * Dans un **playbook Ansible**, ce sera : « Je veux que le fichier /etc/xyz.conf existe" ou "le **service SystemD ABC** est démarré »
@@ -1228,7 +1234,7 @@ resource "aws_instance" "web" {
   ℹ️ Ces outils permettent de <strong>configurer et maintenir l’état des serveurs</strong>, une fois provisionnés par des outils d'IaC de provisionnement comme Terraform ou Pulumi
 </div>
 
-<div class="admonition info">
+<div class="admonition warning">
   ⚠️ Une <strong>approche conteneurs</strong> (voir plus loin) reste <strong>préférable</strong> quand possible
 </div>
 
@@ -1286,11 +1292,11 @@ export const bucketName = bucket.id;
 | **CDK8s**     | IaC Kubernetes via des langages de programmation | Basé sur JS/TS/Python, alternative à YAML (jeune)  |
 
 <div class="admonition info">
-  ℹ️ Ces outils permettent de <strong>configurer et maintenir l’état des serveurs</strong>, une fois provisionnés par des outils d'IaC de provisionnement comme Terraform ou Pulumi.
+  ℹ️ Ces outils décrivent <strong>les images et le déploiement des applications</strong> sur un orchestrateur ; ils s'appuient sur un cluster lui-même provisionné par des outils comme Terraform / OpenTofu ou Pulumi.
 </div>
 
-<div class="admonition info">
-  💡 Nous préconisons plutôt Kustomize pour les applications internes de l'organisation et Helm pour les applications externe (déjà packagées en Helm).
+<div class="admonition tip">
+  💡 Nous préconisons plutôt Kustomize pour les applications internes de l'organisation et Helm pour les applications externes (déjà packagées en Helm).
 </div>
 
 ---
@@ -1553,8 +1559,8 @@ jobs:
 * Déploiement sur serveur (local ou cloud), UI web 
 * Configuration possible par UI **ou via code (Jenkinsfile)**
 
-<div class="admonition info">
-  💡 A moins d'être sur une CI-CD historique, préférer Gitlab-CI ou d'autres CI plus modernes pour éviter le plugin-hell (plugins instables et incompatibles) bien qu'il soit possible de coder des jobs en bash...
+<div class="admonition tip">
+  💡 À moins d'être sur une CI-CD historique, préférer GitLab CI ou d'autres CI plus modernes pour éviter le plugin-hell (plugins instables et incompatibles) bien qu'il soit possible de coder des jobs en bash...
 </div>
 
 ---
@@ -1616,6 +1622,25 @@ pipeline {
 
 > L’intégration de la sécurité dans la chaîne CI/CD est un pilier de l’approche **DevSecOps**  
 > Elle permet de détecter les failles **tôt**, **automatiquement**, et **de manière répétable**
+
+---
+
+<!-- _class: small -->
+
+### 🔟 OWASP Top 10 (édition 2025)
+
+> La référence des **risques majeurs des applications web**, à connaître par cœur
+
+| # | Risque | # | Risque |
+|---|--------|---|--------|
+| A01 | Contrôle d'accès défaillant | A06 | Conception non sécurisée |
+| A02 | Mauvaise configuration de sécurité | A07 | Défaillances d'authentification |
+| A03 | **Chaîne d'approvisionnement logicielle** 🆕 | A08 | Défaut d'intégrité des logiciels ou des données |
+| A04 | Défaillances cryptographiques | A09 | Défaillances de journalisation et d'alerte |
+| A05 | Injection | A10 | **Mauvaise gestion des conditions exceptionnelles** 🆕 |
+
+- 2025 vs 2021 : la **supply chain** entre dans le Top 10 (cf. CVE marquantes), SSRF est fusionné dans A01
+- 📚 [owasp.org/Top10/2025](https://owasp.org/Top10/2025/)
 
 ---
 <!-- _class: small -->
@@ -2154,9 +2179,9 @@ Elle se construit dans la **culture d’équipe** et les **choix technologiques*
 - **Justifier les investissements** sécurité face aux priorités business
 - **Accepter formellement** les risques résiduels (décision de la direction, pas de l'équipe technique seule)
 
-Deux approches complémentaires :
-- 🏛️ **EBIOS RM** : orientée **métier et organisation**
-- 🧩 **STRIDE** : orientée **technique et architecture** (*threat modeling*)
+Deux démarches complémentaires :
+- 🏛️ **EBIOS RM** : **méthode d'analyse de risque** complète, orientée **métier et organisation**
+- 🧩 **STRIDE** : grille d'**identification des menaces** (*threat modeling*), orientée **technique et architecture**. Elle alimente l'analyse de risque mais ne cote pas les risques elle-même
 
 ---
 <!-- _class: small -->
