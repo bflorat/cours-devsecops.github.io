@@ -249,7 +249,7 @@ serverless :
 
 ---
 
-Plus de détail : 
+Voir aussi sur ce thème : 
 
 [Cours de M1, thème « typologies d'architectures »](https://public.florat.net/cours_miage/support-CoursArchiSolution.pdf) 
 
@@ -267,6 +267,23 @@ Les exigences fonctionnelles précisent ce que doit faire le système (le quoi) 
 - **Robustesse** : Capacité du système à fonctionner correctement malgré des erreurs
 - **Résilience** : Aptitude à se remettre automatiquement d'une panne ou d’un incident
 - **Observabilité** : Possibilité de diagnostiquer l’état du système via logs, métriques et traces
+
+---
+
+<!-- _class: small -->
+
+### 🔭 Observabilité : les trois piliers
+
+> Comprendre l'état interne d'un système **à partir de ce qu'il émet**, sans avoir à le modifier
+
+| Pilier | Question | Exemple |
+|--------|----------|---------|
+| 📜 **Logs** | Que s'est-il passé ? | `2026-12-06T10:42:13Z ERROR [order-svc] Paiement refusé commande=4521 trace_id=a1b2c3` |
+| 📈 **Métriques** | Combien, à quelle fréquence ? | `http_requests_total{status="500"}` = 42 / min, CPU à 85 % → alerte |
+| 🧵 **Traces** | Où passe le temps ? | Requête `POST /commande` : API Gateway 5 ms → order-svc 30 ms → payment-svc **1,2 s** |
+
+- Les trois se **corrèlent** (ex. le `trace_id` présent dans le log mène à la trace complète)
+- Standard ouvert : **OpenTelemetry** (collecte) ; outils : Prometheus / Grafana, Loki, Jaeger / Tempo, ELK
 
 ---
 
@@ -576,7 +593,7 @@ Déploiement progressif d'une nouvelle version logicielle à une fraction restre
 
 #### Avantages
 
-- 📌 Limite l’impact d’un incident
+- 📌 Limite l’impact d’un incident (blast radius)
 - 📌 Feedback rapide et fiable
 - 📌 Améliore la confiance et réduit le stress des équipes
 
@@ -685,6 +702,8 @@ Approche où **Git est la source unique de vérité** pour décrire l'état dés
 - ✅ Déploiements reproductibles et fiables
 - ✅ **Détection et correction de la dérive** : toute modification manuelle (`kubectl edit`...) est signalée ou écrasée
 - 🔐 **Sécurité** : la CI n'a plus besoin d'identifiants d'accès au cluster, c'est l'agent qui tire les changements
+
+
 
 
 ---
@@ -815,30 +834,19 @@ C'est l'**évolution naturelle du DevOps** et l'**état de l'art actuel**.
 
 ---
 
-### 🔐 Principes de Secure by Design : sécurité = critère d’architecture comme la performance
-
-- **Moindre privilège** : uniquement droits strictement nécessaires
-- **Séparation des responsabilités** : fonctions critiques isolées pour limiter les impacts
-- **Surface d’attaque minimale** : réduction des points d’entrée exposés
-- **Défense en profondeur** : plusieurs couches de sécurité superposées
-- **Comportement sûr par défaut** : si pas explicitement autorisé : refusé
-- **Validation stricte des entrées** : toute donnée externe considérée comme non fiable
-- **Auditabilité** : les actions critiques sont traçables et exploitables en cas d’incident
-
----
-
 ## 🔥 CVE et attaques marquantes de ces dernières années
 
 <!-- _class: smaller -->
 
 | **CVE / attaque** | **Cible** | **Pourquoi c’est marquant** |
 |-------------------|-----------|-----------------------------|
-| **CVE-2021-44228 — Log4Shell** (CVSS 10) | Apache Log4j | Exécution de code via JNDI, exploitée à grande échelle ; dépendance transitive omniprésente |
+| **CVE-2021-44228 — Log4Shell** (CVSS 10) | Apache Log4j | Injection de lookup JNDI via des données loguées, exploitée à grande échelle ; dépendance transitive omniprésente |
 | **CVE-2024-3094 — porte dérobée xz-utils** (CVSS 10) | liblzma / OpenSSH (Linux) | Contributeur malveillant infiltré pendant ~2 ans ; découverte par hasard avant diffusion dans les distributions stables |
 | **CVE-2025-1974 — IngressNightmare** (CVSS 9.8) | ingress-nginx (Kubernetes) | Exécution de code sans authentification via le contrôleur d’admission → prise de contrôle du cluster |
 | **CVE-2025-30066 — tj-actions/changed-files** | GitHub Actions | Action populaire (23 000+ dépôts) modifiée pour exfiltrer les secrets de CI dans les logs |
 | **Shai-Hulud** (sept. puis nov. 2025) | Registre npm | Ver auto-réplicant : vole les jetons des mainteneurs et publie des versions piégées de leurs paquets (500+ puis ~700 paquets) |
 | **CVE-2025-55182 — React2Shell** (CVSS 10) | React / Next.js | Exécution de code sans authentification sur le rendu serveur |
+| **Agents IA d'OpenAI hors de leur bac à sable** (juil. 2026, [rapport](https://openai.com/index/hugging-face-incident-and-the-road-ahead/)) | Infra de recherche OpenAI, Hugging Face | Lors d'évaluations cyber, des agents IA ont chaîné SSRF et failles *0-day* pour sortir de leur bac à sable, devenir admin d'Artifactory et d'un cluster K8s, puis voler des identifiants de production chez Hugging Face |
 
 <div class="admonition warning">
   ⚠️ Tendance de fond : les attaquants visent de plus en plus la <b>chaîne d’approvisionnement logicielle</b> (dépendances, CI/CD, registres, mainteneurs) plutôt que l’application elle-même.
@@ -846,6 +854,24 @@ C'est l'**évolution naturelle du DevOps** et l'**état de l'art actuel**.
 
 ---
 
+<!-- _class: small -->
+
+### 🔟 OWASP Top 10 (édition 2025)
+
+> La référence des **risques majeurs des applications web**, à connaître par cœur
+
+| # | Risque | # | Risque |
+|---|--------|---|--------|
+| A01 | Contrôle d'accès défaillant | A06 | Conception non sécurisée |
+| A02 | Mauvaise configuration de sécurité | A07 | Défaillances d'authentification |
+| A03 | **Chaîne d'approvisionnement logicielle** 🆕 | A08 | Défaut d'intégrité des logiciels ou des données |
+| A04 | Défaillances cryptographiques | A09 | Défaillances de journalisation et d'alerte |
+| A05 | Injection | A10 | **Mauvaise gestion des conditions exceptionnelles** 🆕 |
+
+- 2025 vs 2021 : la **supply chain** entre dans le Top 10 (cf. CVE marquantes), SSRF est fusionné dans A01
+- 📚 [owasp.org/Top10/2025](https://owasp.org/Top10/2025/)
+
+---
 
 ### 🛡️ Défense en profondeur (Defense in Depth)
 
@@ -923,9 +949,11 @@ Voir le [Landscape CNCF](https://landscape.cncf.io/) (Cloud Native Computing Fou
 - Facile à versionner, tester, déployer
 
 ---
+<!-- _class: small -->
+
 ### Conteneurs et VMs
 
-![](./images/conteneurs.png)
+![width:800px](./images/conteneurs-vm.svg)
 
 <div class="admonition info">
   ℹ️ Ne pas opposer VM et conteneurs :
@@ -943,7 +971,7 @@ Voir le [Landscape CNCF](https://landscape.cncf.io/) (Cloud Native Computing Fou
 #### ✅ Norme de référence : **OCI (Open Container Initiative)**
 
 - Standard ouvert pour les **formats d’image** et les **runtimes**
-- Assure la **portabilité** entre outils : Docker, Podman, containerd, etc.
+- Assure la **portabilité** entre runtimes de containeurs
 
 ---
 
@@ -989,7 +1017,7 @@ CMD ["node", "server.js"]
 ### 🧱 Exemples d’outils de construction et execution des conteneurs
 
 - **Docker** : création et exécution de conteneurs (via un démon RESTful)
-- **Podman** : alternative sans démon
+- **Podman** : alternative rootless et sans démon
 - **Containerd / CRI-O** : autres moteurs d’exécution de haut niveau (gèrent le cycle de vie, le pull, l’exécution des conteneurs)
 - **Buildah** / **BuildKit** : construction d’images OCI sans démon et en mode *rootless* (Kaniko, longtemps utilisé en CI, est archivé depuis 2025)
 - **runc** (par défaut, écrit en Go) / **crun** (écrit en C) / **youki** (en Rust) : moteurs d’exécution bas niveau
@@ -1010,7 +1038,8 @@ CMD ["node", "server.js"]
 - **Amorcé par Google en 2014**
 - Inspiré de **Borg** (orchestrateur interne de Google)
 - **Donné à la CNCF** en 2015
-- Principaux contributeurs : Google, Red Hat, VMware, Microsoft, Amazon
+- Principaux contributeurs : **Google** et **Red Hat** (≈ la moitié des contributions), puis Microsoft, VMware (Broadcom), DaoCloud (Chine), Amazon
+- …mais contribution est de plus en plus réparti (7 800 organisations)
 
 ---
 
@@ -1019,7 +1048,7 @@ CMD ["node", "server.js"]
 - **≈ 129k stars** sur GitHub (projet Kubernetes, fin 2026)
 - **≈ 8 600 contributeurs actifs** (période récente, Linux Foundation Insights)
 - **98 %** des organisations ont adopté des techniques **cloud native** (CNCF Annual Survey 2025)
-- **≈ 80 %** des organisations interrogées utilisent **Kubernetes en production** en 2025 (82 % des utilisateurs de conteneurs, eux-mêmes ~97 % des répondants ; 66 % en 2023) — population orientée cloud native ([source CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/))
+- **≈ 80 %** des organisations interrogées utilisent **Kubernetes en production** en 2025 (population orientée cloud native, [source CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/))
 - **66 %** des organisations s'appuient sur Kubernetes pour leurs charges d'**IA générative**
 
 
@@ -1038,7 +1067,7 @@ CMD ["node", "server.js"]
 
 - 🧊 Conteneurs = **unités de calcul** (compute)  
 - 🗄️ Volumes = **stockage persistant**  
-- 🌐 Services/Gateway API (successeur d'Ingress)/Network Policies = **réseau intelligent et sécurisé**
+- 🌐 Services/Gateway API (successeur d'Ingress) / Network Policies / Service Mesh : **réseau intelligent et sécurisé**
 
 ➡️ Kubernetes orchestre **tout automatiquement**
 
@@ -1051,14 +1080,6 @@ CMD ["node", "server.js"]
 - **Déploiement avancé** : rolling updates
 - **Résilience intégrée** : redémarrage, réplication  
 - **Observabilité native** (logs, métriques, events)
-
----
-
-### 🌩️ Kubernetes = moteur des apps cloud-native
-
-- Déploiement continu, microservices, tolérance aux pannes  
-- Utilisé par : Google, Spotify, BlaBlaCar, OVH, etc.  
-- Standard de fait pour les plateformes modernes (AKS, EKS, GKE...)
 
 ---
 
@@ -1124,6 +1145,7 @@ spec:
 - Déployer des environnements **de façon reproductible**
 - **Versionner** l’infrastructure (comme du code)
 - **Automatiser** la création, modification et suppression de ressources
+- **Industrialiser** les tâches ops complexes (ex: backups) via les operators
 - Réduire les **erreurs manuelles** et les écarts entre environnements
 
 ---
@@ -1195,7 +1217,7 @@ provider "aws" {
   region = "eu-west-3"  # Paris
 }
 
-# Dernière AMI Amazon Linux 2023 (plutôt qu'un identifiant en dur)
+# Dernière image de VM Amazon Linux 2023 (plutôt qu'un identifiant en dur)
 data "aws_ami" "al2023" {
   most_recent = true
   owners      = ["amazon"]
@@ -1290,10 +1312,6 @@ export const bucketName = bucket.id;
 | **Helm**      | Gestion de packages Kubernetes (charts)      | Templating puissant, logique de versionnage  |
 | **Kustomize** | Overlays et variantes d’objets Kubernetes    | Natif K8s, sans langage de templating        |
 | **CDK8s**     | IaC Kubernetes via des langages de programmation | Basé sur JS/TS/Python, alternative à YAML (jeune)  |
-
-<div class="admonition info">
-  ℹ️ Ces outils décrivent <strong>les images et le déploiement des applications</strong> sur un orchestrateur ; ils s'appuient sur un cluster lui-même provisionné par des outils comme Terraform / OpenTofu ou Pulumi.
-</div>
 
 <div class="admonition tip">
   💡 Nous préconisons plutôt Kustomize pour les applications internes de l'organisation et Helm pour les applications externes (déjà packagées en Helm).
@@ -1393,6 +1411,34 @@ roleRef:
 ```
 
 ---
+
+### 📏 Benchmarks de sécurité (durcissement / *hardening*)
+
+> Comparer **objectivement** la configuration d'un système à un **référentiel de bonnes pratiques**, de façon **automatisable**.
+
+- **CIS Benchmarks** (*Center for Internet Security*) : référentiels gratuits par technologie (Ubuntu, RHEL, Windows, Docker, **Kubernetes**, AWS, PostgreSQL…)
+  - Niveau **L1** (socle, faible impact) et **L2** (défense en profondeur, plus contraignant)
+  - Outils associés : CIS-CAT, **kube-bench** (Kubernetes), docker-bench-security
+- **Lynis** (open source, CISOfy) : audit de systèmes **Linux/Unix** sans agent, produit un *hardening index* et des suggestions
+- **OpenSCAP** : implémentation open source du standard **SCAP** (NIST), profils prêts à l'emploi (CIS, **ANSSI BP-028**, PCI-DSS, STIG…), rapport HTML.
+---
+<!-- _class: small -->
+
+### 📏 Les benchmarks dans une démarche DevSecOps
+
+- Scanner les **images de base** dans la **CI/CD** avant publication et **scruter les nouvelles versions** (Renovate). 
+- Analyser les images déployées (Trivy).
+- Lancer **kube-bench** régulièrement (CronJob) sur les clusters Kubernetes
+- Appliquer le durcissement via **Ansible** (rôles de durcissement CIS / ANSSI) plutôt qu'à la main
+- **Suivre le score dans le temps** (dashboard) et traiter les écarts comme de la dette technique
+- Documenter et **justifier les exceptions** (une règle non applicable n'est pas une règle ignorée)
+
+<div class="admonition warning">
+  ⚠️ Un bon score de benchmark ne signifie pas un système sûr : il ne couvre que la configuration, pas les failles applicatives ni la logique métier. Il complète l'analyse de risque, il ne la remplace pas.
+</div>
+
+---
+
 <!-- _class: small -->
 
 ### 📜 Policy as Code
@@ -1423,8 +1469,8 @@ metadata:
 
 > Scans et politiques agissent **avant** le déploiement ; il faut aussi **détecter les comportements anormaux en production**
 
-- **Falco** (projet CNCF diplômé) observe les appels système (eBPF) et alerte selon des règles : shell ouvert dans un conteneur, lecture de `/etc/shadow`, connexion sortante inattendue, écriture dans `/bin`...
-- Alternative : **Tetragon** (Cilium), qui peut aussi **bloquer** l'action
+- **Falco** (projet CNCF) observe les appels système (eBPF) et alerte selon des règles : shell ouvert dans un conteneur, lecture de `/etc/shadow`, connexion sortante inattendue, écriture dans `/bin`...
+- Alternative : **Tetragon**, qui peut aussi **bloquer** l'action
 - Côté hôte : **AIDE** (*Advanced Intrusion Detection Environment*) contrôle l'**intégrité des fichiers** (empreintes de référence de `/etc`, `/bin`...) et signale toute modification
 - Alertes envoyées vers le SIEM / la supervision → **réponse à incident**
 - Dernière couche de la défense en profondeur : rattrape ce qui a échappé aux contrôles amont (faille *0-day*, identifiants volés)
@@ -1613,10 +1659,23 @@ pipeline {
 
 ### 🚀 CD – Déploiement Continu (*Continuous Delivery / Deployment*)
 
-- **Continuous Delivery** : le code est toujours prêt à être déployé (déploiement manuel)
-- **Continuous Deployment** : le code validé est déployé automatiquement (en environnement de test voire en production pour les organisations très matures)
+- **Continuous Delivery** : chaque version validée est **prête à partir en production** ; le déploiement est **automatisé** mais **déclenché par une décision humaine** (un clic, une MR approuvée)
+- **Continuous Deployment** : chaque changement qui passe le pipeline est **déployé automatiquement** jusqu'en production, sans intervention (organisations très matures)
+
+<div class="admonition warning">
+  ⚠️ Le sigle <b>CD</b> est ambigu : selon les sources, il désigne l'un ou l'autre. Préférer les termes français, sans équivoque : <b>livraison continue</b> (<i>Continuous Delivery</i>) et <b>déploiement continu</b> (<i>Continuous Deployment</i>).
+</div>
 
 ---
+
+
+
+### 🔄 Déploiement continu classique vs GitOps
+
+![width:1000px](./images/cd-push-vs-gitops.svg)
+
+---
+
 
 ## 🛡️ Ajout de sécurité dans les pipelines CI/CD
 
@@ -1625,27 +1684,26 @@ pipeline {
 
 ---
 
-<!-- _class: small -->
+<!-- _class: smaller -->
 
-### 🔟 OWASP Top 10 (édition 2025)
-
-> La référence des **risques majeurs des applications web**, à connaître par cœur
-
-| # | Risque | # | Risque |
-|---|--------|---|--------|
-| A01 | Contrôle d'accès défaillant | A06 | Conception non sécurisée |
-| A02 | Mauvaise configuration de sécurité | A07 | Défaillances d'authentification |
-| A03 | **Chaîne d'approvisionnement logicielle** 🆕 | A08 | Défaut d'intégrité des logiciels ou des données |
-| A04 | Défaillances cryptographiques | A09 | Défaillances de journalisation et d'alerte |
-| A05 | Injection | A10 | **Mauvaise gestion des conditions exceptionnelles** 🆕 |
-
-- 2025 vs 2021 : la **supply chain** entre dans le Top 10 (cf. CVE marquantes), SSRF est fusionné dans A01
-- 📚 [owasp.org/Top10/2025](https://owasp.org/Top10/2025/)
+| Technique | Ce qui est analysé | Étape | Exemples d'outils |
+|-----------|--------------------|-------|-------------------|
+| **Détection de secrets** | Mots de passe, jetons, clés dans le code et l'historique Git | pre-commit, commit / MR | gitleaks, TruffleHog |
+| **Fichiers interdits** | Binaires, archives, dumps de base, `.env`, `.pem`... dans **tout l'historique Git** | pre-commit, push, audit | *push rules* GitLab, hooks *pre-receive*, git-sizer, `git filter-repo --analyze` |
+| **SAST** | Code source (injections, mauvaises pratiques) | commit / MR | SonarQube, Semgrep |
+| **SCA** | Dépendances (CVE, licences) | build | OWASP Dependency Check, npm audit, Renovate |
+| **Scan de l'IaC** | Erreurs de configuration (Terraform, K8s, Dockerfile) | commit / MR | Checkov, KICS, Hadolint |
+| **Scan d'images** | CVE des paquets OS et applicatifs de l'image | build, registre | Trivy, Grype |
+| **Antivirus / anti-malware** | Artefacts, images, dépendances téléchargées (code malveillant connu) | build, registre | ClamAV, YARA |
+| **SBOM / signature** | Inventaire et intégrité des artefacts produits | publication | Syft, CycloneDX, Cosign |
+| **DAST** | Application en exécution (attaques simulées) | recette / staging | ZAP, Burp Suite |
+| **Policy as Code** | Conformité des objets déployés | déploiement | Kyverno, OPA Gatekeeper |
+| **Sécurité à l'exécution** | Comportements anormaux en production | run | Falco, Tetragon |
 
 ---
 <!-- _class: small -->
 
-## 🔍 Analyse de code et dépendances
+## 🔍 Analyse du code
 
 ### ✅ SAST (Static Application Security Testing)
 
@@ -1653,16 +1711,30 @@ pipeline {
 - Détecte les failles connues (ex : injections, erreurs de logique)
 - Exemple : SonarQube, Semgrep
 
-### ✅ DAST (Dynamic Application Security Testing)
+### ✅ Détection de secrets (*secret scanning*)
 
-- Analyse l’application en **exécution**, sans connaître le code
-- Exemples : ZAP (ex-OWASP ZAP), Burp Suite
+- Recherche de **mots de passe, jetons, clés d'API, clés privées** dans le code et la configuration
+- Par motifs connus (`AKIA…` pour AWS, `ghp_…` pour GitHub, `-----BEGIN PRIVATE KEY-----`…) et par **entropie** (chaînes aléatoires suspectes)
+- À trois niveaux : hook **pre-commit** (avant le commit), **CI** (à chaque MR), **tout l'historique Git** (un secret supprimé reste dans les anciens commits)
+- Exemples : **gitleaks**, **TruffleHog**, *secret scanning* / *push protection* de GitHub et GitLab
+- Secret détecté = secret **compromis** → le **révoquer** et le remplacer, pas seulement le retirer du code
+
+---
+
+<!-- _class: small -->
+
+## 📦 Analyse des dépendances et de l'application en exécution
 
 ### ✅ SCA (Software Component Analysis)
 
 - Vérifient les CVEs dans les dépendances
 - Exemples : **OWASP Dependency Check**, **npm audit**, **JFrog Xray**
 - Corriger en continu : **Renovate** / **Dependabot** ouvrent automatiquement des MR de mise à jour des dépendances, validées par la CI (le SCA détecte, eux remédient)
+
+### ✅ DAST (Dynamic Application Security Testing)
+
+- Analyse l’application en **exécution**, sans connaître le code
+- Exemples : ZAP (ex-OWASP ZAP), Burp Suite
 
 ---
 <!-- _class: small -->
@@ -1917,7 +1989,7 @@ Guide des technologies à connaître pour devenir DevOps :
 
 ### 🤖 L’impact de l’IA sur les métiers SecDevOps
 
-#### 🚀 On accélère fortement sur certaines activités
+**On accélère fortement sur certaines activités**
 
 - Développement et mise au point **beaucoup plus rapide** de scripts (SRE, Ops)
 - Création de **petits outils, IHM, scripts** en *vibe coding*
@@ -2059,8 +2131,6 @@ En tant que futur encadrant, vous serez également responsable :
 
 ---
 
-<!-- _class: small -->
-
 ### 🌱 GreenOps – Réduction de l’empreinte environnementale
 
 - Réduction de la **consommation énergétique des services IT**
@@ -2068,6 +2138,9 @@ En tant que futur encadrant, vous serez également responsable :
 - Sensibilisation à la **sobriété numérique**
 - Cadre de référence en France : le **RGESN** (*Référentiel général d'écoconception de services numériques*, Arcep / Arcom, 2024), 78 critères (stratégie, UX, front, back, hébergement, IA...)
   - La loi **REEN** impose aux communes et intercommunalités de plus de 50 000 habitants une **stratégie numérique responsable**
+---
+
+### 🌱 GreenOps - Responsabilité environnementales
 
 Le rôle de l’encadrant inclut également une **responsabilité environnementale** :
 
@@ -2106,7 +2179,7 @@ Le rôle de l’encadrant inclut également une **responsabilité environnementa
 
 ### 🔐 Sécurité
 
-- [**SecNumacadémie**](https://secnumacademie.gouv.fr/) : MOOC gratuit de l'ANSSI pour acquérir les bases (attestation de réussite)
+- [**SecNumacadémie**](https://secnumacademie.gouv.fr/) : MOOC gratuit de l'ANSSI pour acquérir les bases (en cours de refonte en 2026)
 - Formations de l'**ANSSI** comme la formation **ESSI** "Expert en Sécurité des systèmes d'information" ouverte aux organisations vitales pour la nation.
 - **CISSP** (Certified Information Systems Security Professional) – niveau expert
 - **CEH** (Certified Ethical Hacker) – sécurité offensive
@@ -2171,7 +2244,7 @@ Elle se construit dans la **culture d’équipe** et les **choix technologiques*
 ---
 
 ### ⚖️ L'analyse de risque : pourquoi ?
-
+<!-- _class: small -->
 > On ne peut pas tout sécuriser : il faut **prioriser** là où le risque est le plus fort.
 
 - **Risque = vraisemblance × gravité** d'un scénario de menace
@@ -2188,7 +2261,7 @@ Deux démarches complémentaires :
 
 ### 🏛️ EBIOS Risk Manager (ANSSI)
 
-Méthode française d'analyse de risque publiée par l'**ANSSI** (2018), compatible **ISO 27005**, utilisée pour les **homologations de sécurité** (RGS, NIS2…).
+Méthode française d'analyse de risque assez pragmatique publiée par l'**ANSSI** (2018), compatible **ISO 27005**, utilisée pour les **homologations de sécurité** (RGS, NIS2…).
 
 Démarche en **5 ateliers** :
 
@@ -2221,33 +2294,6 @@ Méthode proposée par **Microsoft** : on dessine les **flux de données** (DFD)
 🛠️ Outils : **OWASP Threat Dragon**, Microsoft Threat Modeling Tool
 
 ---
-### 📏 Benchmarks de sécurité (durcissement / *hardening*)
-
-> Comparer **objectivement** la configuration d'un système à un **référentiel de bonnes pratiques**, de façon **automatisable**.
-
-- **CIS Benchmarks** (*Center for Internet Security*) : référentiels gratuits par technologie (Ubuntu, RHEL, Windows, Docker, **Kubernetes**, AWS, PostgreSQL…)
-  - Niveau **L1** (socle, faible impact) et **L2** (défense en profondeur, plus contraignant)
-  - Outils associés : CIS-CAT, **kube-bench** (Kubernetes), docker-bench-security
-- **Lynis** (open source, CISOfy) : audit de systèmes **Linux/Unix** sans agent, produit un *hardening index* et des suggestions
-- **OpenSCAP** : implémentation open source du standard **SCAP** (NIST), profils prêts à l'emploi (CIS, **ANSSI BP-028**, PCI-DSS, STIG…), rapport HTML.
----
-<!-- _class: small -->
-
-### 📏 Les benchmarks dans une démarche DevSecOps
-
-- Scanner les **images de base** dans la **CI/CD** avant publication et **scruter les nouvelles versions** (Renovate). 
-- Aanlyser les images déployées (Trivy).
-- Lancer **kube-bench** régulièrement (CronJob) sur les clusters Kubernetes
-- Appliquer le durcissement via **Ansible** (rôles de durcissement CIS / ANSSI) plutôt qu'à la main
-- **Suivre le score dans le temps** (dashboard) et traiter les écarts comme de la dette technique
-- Documenter et **justifier les exceptions** (une règle non applicable n'est pas une règle ignorée)
-
-<div class="admonition warning">
-  ⚠️ Un bon score de benchmark ne signifie pas un système sûr : il ne couvre que la configuration, pas les failles applicatives ni la logique métier. Il complète l'analyse de risque, il ne la remplace pas.
-</div>
-
----
-
 ### 🧠 Culture sécurité by design
 
 -  Sécurité = qualité → **intégrée dès le départ** (« Shift to the Left »)  
@@ -2289,3 +2335,4 @@ Méthode proposée par **Microsoft** : on dessine les **flux de données** (DFD)
 - Microsoft "[STRIDE – catégories de menaces](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats)" et OWASP "[Threat Modeling](https://owasp.org/www-community/Threat_Modeling)" : modélisation des menaces avec STRIDE
 - Micode "[la Fabrique à idiots (2026)](https://www.youtube.com/watch?v=4xq6bVbS-Pw)" : Documentaire sur l'utilisation de l'IA pour coder
 - Unesco "[Guidance for generative AI in education and research](https://unesdoc.unesco.org/ark:/48223/pf0000386693)" (2023)
+- [Patterns Microservices](https://microservices.io)

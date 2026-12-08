@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker>
+  </defs>
+  <rect width="1200" height="600" fill="#fff"/>
+
+  <!-- ========== 1. CD classique (push) ========== -->
+  <text x="20" y="40" font-size="22" font-weight="700" fill="#222">① CD classique (push) : le pipeline déploie lui-même</text>
+
+  <rect x="20" y="80" width="170" height="70" rx="10" fill="#e8eef7" stroke="#5b7db1" stroke-width="2"/>
+  <text x="105" y="111" text-anchor="middle" font-size="17" font-weight="600" fill="#223">Dépôt de code</text>
+  <text x="105" y="134" text-anchor="middle" font-size="14" fill="#445">(Git)</text>
+
+  <rect x="250" y="80" width="230" height="70" rx="10" fill="#fff4d6" stroke="#d4a017" stroke-width="2"/>
+  <text x="365" y="111" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Pipeline CI/CD</text>
+  <text x="365" y="134" text-anchor="middle" font-size="14" fill="#5a4a10">build, tests, scans, déploiement</text>
+
+  <rect x="880" y="70" width="300" height="90" rx="12" fill="#e6f2ff" stroke="#326ce5" stroke-width="2"/>
+  <text x="1030" y="111" text-anchor="middle" font-size="17" font-weight="600" fill="#123">☸️ Cluster Kubernetes</text>
+  <text x="1030" y="134" text-anchor="middle" font-size="14" fill="#345">(production)</text>
+
+  <rect x="560" y="190" width="200" height="56" rx="10" fill="#f0f0f0" stroke="#888" stroke-width="2"/>
+  <text x="660" y="224" text-anchor="middle" font-size="16" font-weight="600" fill="#333">Registre d'images</text>
+
+  <line x1="190" y1="115" x2="246" y2="115" stroke="#444" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="218" y="104" text-anchor="middle" font-size="13" fill="#444">merge</text>
+
+  <line x1="480" y1="115" x2="876" y2="115" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+  <text x="678" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="#c0392b">kubectl apply / helm upgrade</text>
+  <text x="678" y="140" text-anchor="middle" font-size="14" fill="#c0392b">⚠ la CI détient des accès admin au cluster</text>
+
+  <line x1="430" y1="150" x2="556" y2="210" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="470" y="196" text-anchor="middle" font-size="13" fill="#444">push image</text>
+  <line x1="960" y1="164" x2="764" y2="220" stroke="#888" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="830" y="222" text-anchor="middle" font-size="13" fill="#666">pull image</text>
+
+  <line x1="20" y1="280" x2="1180" y2="280" stroke="#ccc" stroke-width="2"/>
+
+  <!-- ========== 2. CD GitOps (pull) ========== -->
+  <text x="20" y="320" font-size="22" font-weight="700" fill="#222">② CD GitOps (pull) : la CD commite, l'agent déploie</text>
+
+  <rect x="20" y="360" width="170" height="70" rx="10" fill="#e8eef7" stroke="#5b7db1" stroke-width="2"/>
+  <text x="105" y="391" text-anchor="middle" font-size="17" font-weight="600" fill="#223">Dépôt de code</text>
+  <text x="105" y="414" text-anchor="middle" font-size="14" fill="#445">(Git)</text>
+
+  <rect x="250" y="360" width="230" height="70" rx="10" fill="#fff4d6" stroke="#d4a017" stroke-width="2"/>
+  <text x="365" y="391" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Pipeline CI/CD</text>
+  <text x="365" y="414" text-anchor="middle" font-size="14" fill="#5a4a10">build, tests, scans</text>
+
+  <rect x="580" y="360" width="190" height="70" rx="10" fill="#e8f5e9" stroke="#2e8b57" stroke-width="2"/>
+  <text x="675" y="391" text-anchor="middle" font-size="17" font-weight="600" fill="#1b4d2e">Dépôt de config</text>
+  <text x="675" y="414" text-anchor="middle" font-size="14" fill="#2e5d3e">(état souhaité, Git)</text>
+
+  <rect x="880" y="345" width="300" height="200" rx="12" fill="#e6f2ff" stroke="#326ce5" stroke-width="2"/>
+  <text x="1030" y="530" text-anchor="middle" font-size="17" font-weight="600" fill="#123">☸️ Cluster Kubernetes</text>
+  <rect x="910" y="360" width="240" height="70" rx="10" fill="#fff" stroke="#2e8b57" stroke-width="2"/>
+  <text x="1030" y="391" text-anchor="middle" font-size="17" font-weight="600" fill="#1b4d2e">Agent Argo CD / Flux</text>
+  <text x="1030" y="414" text-anchor="middle" font-size="14" fill="#2e5d3e">réconcilie en continu</text>
+  <rect x="940" y="455" width="180" height="40" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <text x="1030" y="481" text-anchor="middle" font-size="15" fill="#123">Pods applicatifs</text>
+  <line x1="1030" y1="430" x2="1030" y2="451" stroke="#2e8b57" stroke-width="2.5" marker-end="url(#g)"/>
+
+  <rect x="580" y="470" width="190" height="56" rx="10" fill="#f0f0f0" stroke="#888" stroke-width="2"/>
+  <text x="675" y="504" text-anchor="middle" font-size="16" font-weight="600" fill="#333">Registre d'images</text>
+
+  <line x1="190" y1="395" x2="246" y2="395" stroke="#444" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="218" y="384" text-anchor="middle" font-size="13" fill="#444">merge</text>
+
+  <line x1="480" y1="395" x2="576" y2="395" stroke="#444" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="528" y="378" text-anchor="middle" font-size="13" fill="#444">commit</text>
+  <text x="528" y="420" text-anchor="middle" font-size="12" fill="#444">image: 1.4.2</text>
+
+  <line x1="906" y1="395" x2="774" y2="395" stroke="#2e8b57" stroke-width="3" marker-end="url(#g)"/>
+  <text x="826" y="384" text-anchor="middle" font-size="15" font-weight="600" fill="#2e8b57">pull</text>
+  <text x="826" y="452" text-anchor="middle" font-size="12" fill="#2e8b57">l'agent surveille</text>
+  <text x="826" y="467" text-anchor="middle" font-size="12" fill="#2e8b57">(polling / webhook)</text>
+
+  <line x1="430" y1="430" x2="576" y2="492" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="470" y="478" text-anchor="middle" font-size="13" fill="#444">push image</text>
+  <line x1="936" y1="480" x2="774" y2="500" stroke="#888" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="826" y="518" text-anchor="middle" font-size="13" fill="#666">pull image</text>
+
+  <text x="20" y="580" font-size="15" fill="#2e8b57" font-weight="600">✅ Aucun accès de la CI au cluster · Git = journal d'audit · rollback = git revert · dérive corrigée automatiquement</text>
+</svg>

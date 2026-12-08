@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="620" fill="#fff"/>
+<rect x="20" y="440" width="360" height="42" rx="8" fill="#4a4440"/>
+<text x="200.0" y="467.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Infrastructure</text>
+<rect x="20" y="390" width="360" height="42" rx="8" fill="#b5532c"/>
+<text x="200.0" y="417.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">OS hôte</text>
+<rect x="20" y="340" width="360" height="42" rx="8" fill="#6aa36a"/>
+<text x="200.0" y="367.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Hyperviseur</text>
+<rect x="20" y="290" width="175.0" height="42" rx="8" fill="#8a6a50"/>
+<text x="107.5" y="317.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">OS invité A</text>
+<rect x="205.0" y="290" width="175.0" height="42" rx="8" fill="#8a6a50"/>
+<text x="292.5" y="317.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">OS invité B</text>
+<rect x="20" y="240" width="175.0" height="42" rx="8" fill="#f7d774"/>
+<text x="107.5" y="267.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Bin/libs</text>
+<rect x="205.0" y="240" width="175.0" height="42" rx="8" fill="#f7d774"/>
+<text x="292.5" y="267.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Bin/libs</text>
+<rect x="20" y="190" width="175.0" height="42" rx="8" fill="#f5c84c"/>
+<text x="107.5" y="217.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">App #1</text>
+<rect x="205.0" y="190" width="175.0" height="42" rx="8" fill="#f5c84c"/>
+<text x="292.5" y="217.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">App #2</text>
+<rect x="420" y="440" width="360" height="42" rx="8" fill="#4a4440"/>
+<text x="600.0" y="467.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Infrastructure</text>
+<rect x="420" y="390" width="360" height="42" rx="8" fill="#b5532c"/>
+<text x="600.0" y="417.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">OS hôte</text>
+<rect x="420" y="340" width="360" height="42" rx="8" fill="#8fb3b8"/>
+<text x="600.0" y="367.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2a2c">Moteur de conteneurs</text>
+<rect x="420" y="290" width="175.0" height="42" rx="8" fill="#f7d774"/>
+<text x="507.5" y="317.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Bin/libs</text>
+<rect x="605.0" y="290" width="175.0" height="42" rx="8" fill="#f7d774"/>
+<text x="692.5" y="317.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Bin/libs</text>
+<rect x="420" y="240" width="175.0" height="42" rx="8" fill="#f5c84c"/>
+<text x="507.5" y="267.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">App #1</text>
+<rect x="605.0" y="240" width="175.0" height="42" rx="8" fill="#f5c84c"/>
+<text x="692.5" y="267.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">App #2</text>
+<rect x="820" y="440" width="360" height="42" rx="8" fill="#4a4440"/>
+<text x="1000.0" y="467.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Infrastructure</text>
+<rect x="820" y="390" width="360" height="42" rx="8" fill="#b5532c"/>
+<text x="1000.0" y="417.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">OS hôte</text>
+<rect x="820" y="340" width="360" height="42" rx="8" fill="#6aa36a"/>
+<text x="1000.0" y="367.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Hyperviseur</text>
+<rect x="820" y="290" width="360" height="42" rx="8" fill="#8a6a50"/>
+<text x="1000.0" y="317.0" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">OS invité</text>
+<rect x="820" y="240" width="360" height="42" rx="8" fill="#8fb3b8"/>
+<text x="1000.0" y="267.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2a2c">Moteur de conteneurs</text>
+<rect x="820" y="190" width="175.0" height="42" rx="8" fill="#f7d774"/>
+<text x="907.5" y="217.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Bin/libs</text>
+<rect x="1005.0" y="190" width="175.0" height="42" rx="8" fill="#f7d774"/>
+<text x="1092.5" y="217.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">Bin/libs</text>
+<rect x="820" y="140" width="175.0" height="42" rx="8" fill="#f5c84c"/>
+<text x="907.5" y="167.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">App #1</text>
+<rect x="1005.0" y="140" width="175.0" height="42" rx="8" fill="#f5c84c"/>
+<text x="1092.5" y="167.0" text-anchor="middle" font-size="17" font-weight="600" fill="#3a2e00">App #2</text>
+<rect x="812" y="132" width="376" height="208" rx="12" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1184" y="126" text-anchor="end" font-size="14" font-style="italic" fill="#555">VM</text>
+<line x1="400" y1="70" x2="400" y2="600" stroke="#ccc" stroke-width="2"/>
+<line x1="800" y1="70" x2="800" y2="600" stroke="#ccc" stroke-width="2"/>
+<text x="200.0" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#222">① Machines virtuelles</text>
+<text x="600.0" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#222">② Conteneurs</text>
+<text x="1000.0" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#222">③ VM + conteneurs</text>
+<text x="200.0" y="520" text-anchor="middle" font-size="16" fill="#333">Chaque VM embarque son propre</text>
+<text x="200.0" y="542" text-anchor="middle" font-size="16" fill="#333">OS invité : isolation forte,</text>
+<text x="200.0" y="564" text-anchor="middle" font-size="16" fill="#333">mais lourde (Go, démarrage</text>
+<text x="200.0" y="586" text-anchor="middle" font-size="16" fill="#333">en minutes)</text>
+<text x="600.0" y="520" text-anchor="middle" font-size="16" fill="#333">Les conteneurs partagent le</text>
+<text x="600.0" y="542" text-anchor="middle" font-size="16" fill="#333">noyau de l'OS hôte : légers (Mo),</text>
+<text x="600.0" y="564" text-anchor="middle" font-size="16" fill="#333">démarrage en secondes, mais</text>
+<text x="600.0" y="586" text-anchor="middle" font-size="16" fill="#333">isolation plus faible</text>
+<text x="1000.0" y="520" text-anchor="middle" font-size="16" fill="#333">Le cas le plus courant (cloud,</text>
+<text x="1000.0" y="542" text-anchor="middle" font-size="16" fill="#333">Kubernetes) : la VM isole,</text>
+<text x="1000.0" y="564" text-anchor="middle" font-size="16" fill="#333">les conteneurs densifient</text>
+</svg>
