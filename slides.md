@@ -1035,6 +1035,7 @@ CMD ["node", "server.js"]
 
 ### ✨ Kubernetes : un projet open source majeur
 
+- Du grec **κυβερνήτης** (*kubernḗtēs*) : le **timonier**, celui qui tient la barre ; même racine que *gouverner* et *cybernétique* (d'où le **gouvernail** du logo). Abrégé **K8s** (8 lettres entre le K et le s)
 - **Amorcé par Google en 2014**
 - Inspiré de **Borg** (orchestrateur interne de Google)
 - **Donné à la CNCF** en 2015
@@ -1690,15 +1691,15 @@ pipeline {
 |-----------|--------------------|-------|-------------------|
 | **Détection de secrets** | Mots de passe, jetons, clés dans le code et l'historique Git | pre-commit, commit / MR | gitleaks, TruffleHog |
 | **Fichiers interdits** | Binaires, archives, dumps de base, `.env`, `.pem`... dans **tout l'historique Git** | pre-commit, push, audit | *push rules* GitLab, hooks *pre-receive*, git-sizer, `git filter-repo --analyze` |
+| **Antivirus** | Artefacts, images, dépendances téléchargées | build, registre | ClamAV, YARA |
 | **SAST** | Code source (injections, mauvaises pratiques) | commit / MR | SonarQube, Semgrep |
 | **SCA** | Dépendances (CVE, licences) | build | OWASP Dependency Check, npm audit, Renovate |
 | **Scan de l'IaC** | Erreurs de configuration (Terraform, K8s, Dockerfile) | commit / MR | Checkov, KICS, Hadolint |
 | **Scan d'images** | CVE des paquets OS et applicatifs de l'image | build, registre | Trivy, Grype |
-| **Antivirus / anti-malware** | Artefacts, images, dépendances téléchargées (code malveillant connu) | build, registre | ClamAV, YARA |
 | **SBOM / signature** | Inventaire et intégrité des artefacts produits | publication | Syft, CycloneDX, Cosign |
 | **DAST** | Application en exécution (attaques simulées) | recette / staging | ZAP, Burp Suite |
 | **Policy as Code** | Conformité des objets déployés | déploiement | Kyverno, OPA Gatekeeper |
-| **Sécurité à l'exécution** | Comportements anormaux en production | run | Falco, Tetragon |
+
 
 ---
 <!-- _class: small -->
